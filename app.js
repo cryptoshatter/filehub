@@ -16,7 +16,7 @@ function toast(msg, type) {
 }
 
 // ===== 🌐 API =====
-const API_BASE = 'https://nb.nnbb.workers.dev';
+const API_BASE = 'https://1324133122-gic283czvg.ap-chengdu.tencentscf.com';
 function api(url, opts) {
   opts = opts || {};
   const token = localStorage.getItem(TK);
