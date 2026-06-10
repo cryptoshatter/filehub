@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>FileHub</title><link rel="stylesheet" href="style.css"></head>
+<body>
+
+<!-- 🔐 -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">📁</div>
+    <h2 id="authTitle">👋 欢迎回来</h2>
+    <p class="auth-sub">登录继续管理文件</p>
+    <input type="text" id="usernameInput" placeholder="👤 用户名" autofocus>
+    <div class="pw-wrap"><input type="password" id="passwordInput" placeholder="🔑 密码"><button class="pw-toggle" id="pwToggle" type="button">👁️</button></div>
+    <p class="auth-error" id="authError"></p>
+    <button class="btn btn-grad btn-full" id="authBtn">🚀 登录</button>
+    <p class="auth-switch"><a href="#" id="switchLink">✨ 还没有账号？注册</a></p>
+  </div>
+</div>
+
+<!-- 💬 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 📤 -->
+<div class="modal-overlay hidden" id="uploadModal">
+  <div class="modal-box">
+    <div class="modal-header"><h3>📤 上传文件</h3><button class="modal-close" id="closeModal">✕</button></div>
+    <div class="upload-zone" id="uploadZone">
+      <div class="zone-icon" id="zoneIcon">📁</div>
+      <h3 id="zoneTitle">拖拽文件到此处</h3>
+      <p>或 Ctrl+V 粘贴 · 最大 100MB</p>
+      <input type="file" id="fileInput" hidden multiple>
+      <button class="btn btn-grad" id="pickBtn">📎 选择文件</button>
+    </div>
+    <div class="upload-queue hidden" id="uploadQueue"></div>
+  </div>
+</div>
+
+<!-- 🖼️ -->
+<div class="modal-overlay hidden" id="previewModal">
+  <div class="preview-box">
+    <div class="preview-header"><span id="previewName"></span><button class="modal-close" id="closePreview">✕</button></div>
+    <div class="preview-body" id="previewBody"></div>
+    <div class="preview-info"><span id="previewSize"></span> · <span id="previewDate"></span> · <span id="previewOwner"></span></div>
+    <div class="preview-actions"><button class="btn btn-grad btn-sm" id="previewDl">⬇ 下载</button><button class="btn btn-outline btn-sm" id="previewDel">🗑 删除</button></div>
+  </div>
+</div>
+
+<!-- 📋 -->
+<div class="ctx-menu hidden" id="ctxMenu">
+  <div class="ctx-item" data-action="download">⬇ 下载</div>
+  <div class="ctx-item" data-action="preview">🔍 预览</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item ctx-danger" data-action="delete">🗑 删除</div>
+</div>
+
+<!-- 🏠 -->
+<div class="app" id="mainContent" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">📁 <span>FileHub</span></div>
+    <nav class="nav">
+      <a class="nav-item active" data-tab="files"><span>📂</span> 我的文件</a>
+      <a class="nav-item admin-only hidden" data-tab="admin"><span>🛡️</span> 管理面板</a>
+    </nav>
+    <div class="side-bottom">
+      <button class="theme-btn" id="themeToggle">🌙</button>
+      <div class="side-user">
+        <div class="side-avatar">👤</div>
+        <div><div class="side-uname" id="sidebarUser">-</div><a class="side-logout" id="logoutLink" href="#">🚪 退出</a></div>
+      </div>
+      <div class="storage-info"><div class="storage-label">50GB COS</div><div class="storage-bar"><div class="storage-fill"></div></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 📂 files -->
+    <section class="tab-content active" id="tab-files">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2>📂 我的文件</h2><span class="badge" id="fileCount">0</span>
+        </div>
+        <div class="topbar-right">
+          <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索...">
+          <div class="view-switch">
+            <button class="vs-btn active" data-view="grid">▦</button>
+            <button class="vs-btn" data-view="list">☰</button>
+          </div>
+          <button class="btn btn-grad" id="uploadBtn">📤 上传</button>
+        </div>
+      </div>
+      <div class="sortbar">
+        <span class="sort-label">排序：</span>
+        <button class="sort-btn active" data-sort="date">📅 日期</button>
+        <button class="sort-btn" data-sort="name">📝 名称</button>
+        <button class="sort-btn" data-sort="size">📊 大小</button>
+        <button class="sort-btn" data-sort="type">📎 类型</button>
+      </div>
+      <div class="file-grid" id="fileGrid"></div>
+      <div class="file-table-wrap hidden" id="fileTableWrap">
+        <table class="data-table"><thead><tr><th></th><th>文件名</th><th>大小</th><th>日期</th><th></th></tr></thead><tbody id="fileTableBody"></tbody></table>
+      </div>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">📭</div>
+        <h3>空空如也</h3>
+        <p>拖拽文件到窗口或点击上传按钮</p>
+        <button class="btn btn-grad" id="emptyUploadBtn">📤 上传第一个文件</button>
+      </div>
+    </section>
+
+    <!-- 🛡️ admin -->
+    <section class="tab-content" id="tab-admin">
+      <div class="topbar"><h2>🛡️ 管理面板</h2></div>
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h3>👥 用户</h3>
+            <div class="admin-card-tools">
+              <input type="text" id="recoverInput" placeholder="补录用户名">
+              <button class="btn btn-outline btn-sm" id="recoverBtn">补录</button>
+              <button class="btn btn-outline btn-sm" id="syncBtn">🔄 同步</button>
+            </div>
+          </div>
+          <table class="data-table"><thead><tr><th>用户名</th><th>角色</th><th>注册时间</th><th></th></tr></thead><tbody id="adminUserTbody"></tbody></table>
+          <div class="admin-card-foot">
+            <input type="text" id="newUsername" placeholder="👤 用户名"><input type="password" id="newPassword" placeholder="🔑 密码"><button class="btn btn-grad btn-sm" id="adminAddBtn">➕ 添加</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-head"><h3>📂 所有文件</h3><button class="btn btn-outline btn-sm" id="adminRefreshBtn">🔄</button></div>
+          <table class="data-table"><thead><tr><th>文件名</th><th>大小</th><th>上传者</th><th>日期</th><th></th></tr></thead><tbody id="adminFileTbody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
